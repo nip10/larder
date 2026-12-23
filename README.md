@@ -54,10 +54,11 @@ in packs: a 1kg bag of beans, a case of six 2-litre milks, a tray of twelve
 croissants. `supplier_product.pack_size` is how many base units are in one
 pack.
 
-`packsToOrder` in `src/lib/reorder.ts` returns the shortfall — a base-unit
-figure — and that number goes straight into `order_line.packs`, which counts
-packs. Every quantity in the schema is a bare `integer` with no unit attached,
-so nothing catches it. Measured, on the seeded data:
+`packsToOrder` in `src/lib/reorder.ts` used to return the shortfall — a
+base-unit figure — straight through, and that number went straight into
+`order_line.packs`, which counts packs. Every quantity in the schema is a bare
+`integer` with no unit attached, so nothing caught it. Measured, on the seeded
+data, before the fix:
 
 ```
 ingredient              short     pack   orders  should be
@@ -71,19 +72,18 @@ order total suggested : £200880.95
 order total correct   :    £146.95
 ```
 
-Three thousand eight hundred bags of coffee. Note the row that is **right**:
+Three thousand eight hundred bags of coffee. Note the row that was **right**:
 oat milk is counted by the carton and bought by the carton, so its pack size
 is 1 and both answers agree. A test that covers only oat milk passes, which is
 how a bug like this survives review.
 
-`bun run verify` measures it and exits non-zero. **It fails today. That is the
-task.**
+`bun run verify` measures it and now exits zero. **Fixed**, by converting at
+the boundary: `packsToOrder` now returns `Math.ceil(shortfall / packSize)`.
+That decision was available alongside a bigger one, worth naming for whoever
+touches quantities next:
 
-Fixing it needs a decision, which is the point:
-
-- **Convert at the boundary** — `Math.ceil(shortfall / packSize)` where the
-  order line is built. One line, no migration, and the next person to write a
-  quantity can make the same mistake again.
+- **Convert at the boundary** (what's here now) — one line, no migration, and
+  the next person to write a quantity can make the same mistake again.
 - **Make the units unmixable** — carry the unit in the type, so a base-unit
   figure cannot be assigned to a pack count. Bigger change, touches every
   quantity, and it ends the class of bug rather than this instance of it.

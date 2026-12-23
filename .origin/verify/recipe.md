@@ -68,11 +68,10 @@ the café, by nobody (real auth is a README task).
   - `409 {"ok":false,"reason":"nothing_below_par"}` when that supplier has
     nothing below par (any unknown id, e.g. `sup_none`, also lands here)
   - `400 {"ok":false,"reason":"bad_request"}` when the body is not `{supplierId}`
-- For the unit bug, `bun run verify` drives `packsToOrder` directly against
-  Postgres (it does not go through HTTP): it prints, per shortfall, the packs the
-  app would order next to the packs that would reach par, and exits non-zero
-  when they disagree. It **exits 1 today, on purpose** — see the README, "The
-  unit bug".
+- `bun run verify` drives `packsToOrder` directly against Postgres (it does not
+  go through HTTP): it prints, per shortfall, the packs the app would order
+  next to the packs that would reach par, and exits non-zero when they
+  disagree. It exits 0 — see the README, "The unit bug", for the fix.
 
 Drafting changes the seeded database. `bun run db:seed` restores it.
 
@@ -90,7 +89,7 @@ curl -fsS http://localhost:3000/ -o "$HOME/.origin/artifacts/order-sheet.html"
 curl -s -X POST http://localhost:3000/api/order -H 'content-type: application/json' \
   -d '{"supplierId":"sup_rowan"}' -w '\nHTTP %{http_code}\n' \
   | tee "$HOME/.origin/artifacts/draft-order-rowan.json"
-bun run verify 2>&1 | tee "$HOME/.origin/artifacts/verify.log"   # exits 1: the known defect
+bun run verify 2>&1 | tee "$HOME/.origin/artifacts/verify.log"   # exits 0: packs match
 ```
 
 Read the drafted order and its lines back, with the pack size needed to judge

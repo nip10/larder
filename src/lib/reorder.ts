@@ -100,7 +100,7 @@ export async function shortfalls(): Promise<Shortfall[]> {
 
 /** How much to order to get back up to par. */
 export function packsToOrder(row: Shortfall): number {
-  return row.shortfall;
+  return Math.ceil(row.shortfall / row.packSize);
 }
 
 /** What a suggested order costs, in pence. */
