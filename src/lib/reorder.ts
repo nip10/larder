@@ -98,9 +98,9 @@ export async function shortfalls(): Promise<Shortfall[]> {
   return rows.sort((a, b) => a.supplierName.localeCompare(b.supplierName));
 }
 
-/** How much to order to get back up to par. */
+/** How much to order to get back up to par, rounded up to whole packs. */
 export function packsToOrder(row: Shortfall): number {
-  return row.shortfall;
+  return Math.ceil(row.shortfall / row.packSize);
 }
 
 /** What a suggested order costs, in pence. */
