@@ -36,14 +36,12 @@ For `sup_rowan`, the response is HTTP 200 with `ok:true`, `lines:1`, and an
 `packs` must equal `ceil(shortfall / pack_size)` — for House espresso,
 `ceil(3800 / 1000) = 4`.
 
-**This proof currently fails, and that is Larder's first task.** The line is
-written with `packs = 3800` (the base-unit shortfall) instead of `4`, because
-`packsToOrder` in `src/lib/reorder.ts` returns `row.shortfall` and that value is
-inserted straight into `order_line.packs`. `bun run verify` measures it — on the
-seeded data it prints `FAIL — 3 of 4 lines order base units as if they were
-packs.` and exits non-zero. The README section "The unit bug" says the same:
-*"It fails today. That is the task."* A later run reading this file must treat
-the failing `packs` proof as the repo's known defect, not a broken recipe.
+`packsToOrder` in `src/lib/reorder.ts` computes `ceil(shortfall / packSize)`,
+so the line is written with `packs = 4`, not the base-unit shortfall `3800`.
+`bun run verify` measures it — on the seeded data it prints `PASS — every line
+orders packs.` and exits zero. Confirmed by drafting all three seeded
+suppliers: `sup_rowan` → House espresso `packs:4`; `sup_field` → Whole milk
+`packs:2`, Oat milk `packs:15`; `sup_mill` → Butter croissants `packs:2`.
 
 The cases that do work, and prove the endpoint and its guards:
 

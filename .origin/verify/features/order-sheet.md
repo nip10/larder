@@ -38,8 +38,9 @@ chocolate 3,200g / 3,000g`, `House espresso 1,200g / 5,000g`, `Oat milk 9 / 24`,
 `Whole milk 9,000ml / 24,000ml`.
 
 The `order N × <pack label>` badge on each line and each supplier's total cost
-are both computed by `packsToOrder`, so they carry the unit bug: `House espresso`
-renders `order 3,800 × 1kg bag` and Rowan Roasters shows `£83600.00`, where the
-correct figures are `4` bags and `£88.00`. That is the same defect
-`draft-an-order` proves and `bun run verify` measures; it is the repo's known
-task, not a broken proof of this feature.
+are both computed by `packsToOrder`, which now returns
+`ceil(shortfall / packSize)`: `House espresso` renders `order 4 × 1kg bag` and
+Rowan Roasters shows `£88.00`. Confirmed on the seeded data: Field & Churn
+`order 2 × case of 6 × 2L` (Whole milk) and `order 15 × carton` (Oat milk),
+totalling `£37.35`; Millgate Bakery `order 2 × tray of 12` (Butter croissants),
+totalling `£21.60`.
